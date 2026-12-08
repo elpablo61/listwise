@@ -146,7 +146,9 @@ async function runCheck(targetUrl) {
       evidence.push('Hostname starts with "pi": ' + (finalHost || targetHost));
     }
     const logoHits = [];
-    const logoRe = /(minepi\.com\/[^\s"'<>]*logo[^\s"'<>]*|pi[-_ ]?logo|pi_network[^\s"'<>]*\.(png|svg|jpg)|official pi logo)/gi;
+    // Asset references only (URLs/file paths) — prose mentions of "Pi logo"
+    // (e.g. a page explaining it does NOT use Pi branding) are not violations.
+    const logoRe = /(minepi\.com\/[^\s"'<>]*logo[^\s"'<>]*|pi_network[^\s"'<>]*\.(png|svg|jpg))/gi;
     let m;
     while ((m = logoRe.exec(html)) !== null && logoHits.length < 5) logoHits.push(m[0]);
     if (logoHits.length) {
@@ -328,9 +330,21 @@ async function runCheck(targetUrl) {
       statusC = 'warn';
       evidence.push('Page did not return HTTP 200 (got ' + status + ') — PiNet listing requires a working HTTPS page.');
     }
-    const gateRe = /(open|only|requires?|must be opened) in (the )?pi browser|pi browser only|requires pi browser/i;
-    const gm = text.match(gateRe) || html.match(gateRe);
-    if (gm) { statusC = 'warn'; evidence.push('Possible "Pi Browser only" gate text: "' + gm[0] + '" — PiNet apps should work in a standard browser too.'); }
+    const gateRe = /(open|only|requires?|must be opened) in (the )?pi browser|pi browser only|requires pi browser/gi;
+    // A match only counts as a gate when it is not negated in its immediate
+    // context — prose explaining there is NO such gate (e.g. "no 'Pi Browser
+    // only' gate") is not a gate.
+    let gateHit = null;
+    for (const src of [text, html]) {
+      for (const m of src.matchAll(gateRe)) {
+        const before = src.slice(Math.max(0, m.index - 30), m.index).toLowerCase();
+        if (/\b(no|not|without|never|doesn'?t|isn'?t|aren'?t|don'?t|can'?t)\b/.test(before)) continue;
+        gateHit = m[0];
+        break;
+      }
+      if (gateHit) break;
+    }
+    if (gateHit) { statusC = 'warn'; evidence.push('Possible "Pi Browser only" gate text: "' + gateHit + '" — PiNet apps should work in a standard browser too.'); }
     checks.push({
       id: 'pinet', name: 'PiNet readiness', weight: WEIGHTS.pinet, status: statusC,
       score: statusC === 'pass' ? 1 : 0.5, evidence,
@@ -453,6 +467,51 @@ function piApiCall(action, paymentId, extra) {
   });
 }
 
+// ---------------------------------------------------------------- pages
+function escHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function mdInline(s) {
+  let out = escHtml(s);
+  out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+  out = out.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  return out;
+}
+function mdToHtml(md) {
+  const lines = md.split(/\r?\n/);
+  let html = '';
+  let inList = false;
+  for (const line of lines) {
+    if (/^### /.test(line)) { if (inList) { html += '</ul>'; inList = false; } html += '<h3>' + mdInline(line.slice(4)) + '</h3>'; }
+    else if (/^## /.test(line)) { if (inList) { html += '</ul>'; inList = false; } html += '<h2>' + mdInline(line.slice(3)) + '</h2>'; }
+    else if (/^# /.test(line)) { if (inList) { html += '</ul>'; inList = false; } html += '<h1>' + mdInline(line.slice(2)) + '</h1>'; }
+    else if (/^- /.test(line)) { if (!inList) { html += '<ul>'; inList = true; } html += '<li>' + mdInline(line.slice(2)) + '</li>'; }
+    else if (line.trim() === '') { if (inList) { html += '</ul>'; inList = false; } }
+    else { if (inList) { html += '</ul>'; inList = false; } html += '<p>' + mdInline(line) + '</p>'; }
+  }
+  if (inList) html += '</ul>';
+  return html;
+}
+function chromePage(title, description, bodyHtml) {
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+    + '<meta name="description" content="' + escHtml(description) + '"><title>' + escHtml(title) + ' — Listwise</title>'
+    + '<link rel="stylesheet" href="/styles.css"><link rel="icon" href="/logo.svg" type="image/svg+xml"></head><body>'
+    + '<header><img src="/logo.svg" alt="Listwise logo — a teal checklist mark"><div><h1>Listwise</h1><p>' + escHtml(title) + '</p></div></header>'
+    + '<main><section>' + bodyHtml + '<p><a href="/">← Back to Listwise</a></p></section></main>'
+    + '<footer>Listwise — a SoloHost, local-first readiness checker for Pi Network apps. Not affiliated with Pi Network. Pi is a trademark of its owners; Listwise uses its own name and logo and does not use Pi branding.<br><a href="/privacy">Privacy policy</a> · <a href="/pinet">PiNet</a></footer>'
+    + '</body></html>';
+}
+function privacyPageHtml() {
+  const md = fs.readFileSync(path.join(__dirname, 'PRIVACY.md'), 'utf8');
+  return chromePage('Privacy policy', 'Listwise privacy policy — local-first, no tracking, no ads.', mdToHtml(md));
+}
+const PINET_BODY = '<h2>Listwise on PiNet</h2>'
+  + '<p><strong>PiNet</strong> lets people open part of a Pi app in a standard web browser — Chrome, Safari, Brave — without downloading Pi Browser. Listwise is built for exactly that flow: the whole app works in a plain browser. Signing in with Pi is an optional button (<code>Pi.authenticate</code> runs only when you click it, never on page load), and in a plain browser the app shows a clearly-labelled demo mode instead of a login. There is no “Pi Browser only” gate or landing page anywhere in Listwise. Pi features enhance the experience in Pi Browser (real sign-in, Pi tip payments) but never block it.</p>'
+  + '<h2>What a PiNet URL needs</h2>'
+  + '<p>A <code>*.pinet.com</code> URL is provisioned in the Developer Portal (Application Checklist → “PiNet Subdomain”). Per the official PiNet documentation, <strong>an app must first be listed in the Mainnet Ecosystem</strong>, and the subdomain must be a subdomain of the app’s previously verified app domain (a random 4–5 digit number is appended, e.g. <code>AppExample12345.pinet.com</code>).</p>'
+  + '<p>Listwise is a Testnet SoloHost app: it runs on the operator’s own computer and has no public domain yet, so <strong>no pinet.com URL can be provisioned for it right now</strong>. Once Listwise is listed in the Mainnet Ecosystem with a verified domain, the PiNet subdomain is a console step — no code change is needed, because the app already follows the PiNet user flow (view without login; Pi SDK only where interaction requires it).</p>'
+  + '<p>Sources: <a href="https://pi-apps.github.io/pi-sdk-docs/pitopics/PiNet" target="_blank" rel="noopener">PiNet (official Pi developer docs)</a> · <a href="https://developers.minepi.com/docs/build-first-app/MainnetListing" target="_blank" rel="noopener">Pi Mainnet Listing Requirements</a></p>';
+
 // ---------------------------------------------------------------- HTTP server
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json; charset=utf-8', '.md': 'text/plain; charset=utf-8' };
 
@@ -484,6 +543,16 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET' && p === '/healthz') return sendJson(res, 200, { ok: true });
     if (req.method === 'GET' && p === '/') return sendFile(res, path.join(PUBLIC_DIR, 'index.html'));
+    if (req.method === 'GET' && (p === '/privacy' || p === '/privacy-policy')) {
+      const html = privacyPageHtml();
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': Buffer.byteLength(html) });
+      return res.end(html);
+    }
+    if (req.method === 'GET' && p === '/pinet') {
+      const html = chromePage('PiNet', 'How Listwise works on PiNet — full app in a standard browser, Pi sign-in optional.', PINET_BODY);
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': Buffer.byteLength(html) });
+      return res.end(html);
+    }
     if (req.method === 'GET' && p === '/api/rules') return sendJson(res, 200, { rules: RULES });
     if (req.method === 'GET' && p === '/api/checks') return sendJson(res, 200, { checks: loadChecks() });
     if (req.method === 'GET' && p.startsWith('/api/checks/')) {

@@ -81,6 +81,8 @@
     <p>Source: <a href="https://developers.minepi.com/docs/build-first-app/MainnetListing" target="_blank" rel="noopener">Pi Mainnet Listing Requirements</a> · Hackathon: <a href="https://minepi.com/pi-next/" target="_blank" rel="noopener">Pi Next</a></p>
     <h3>Pi integration in this app</h3>
     <p>“Sign in with Pi” uses the official Pi JS SDK (<code>Pi.authenticate(['username'])</code>) when the SDK is present. In a plain browser the app shows a clearly-labelled demo mode with a local demo identity — it never fakes a login. The optional “Tip the developer” button uses <code>Pi.createPayment</code> in Pi only; the server approves/completes payments through the Pi Platform API only when <code>PI_API_KEY</code> is set, otherwise it explains that a key is required and does nothing.</p>
+    <h3>PiNet</h3>
+    <p>Listwise works fully in a standard web browser — that is the PiNet flow. Sign-in is an optional button, never a gate on first visit, and there is no “Pi Browser only” landing page. A <code>*.pinet.com</code> URL itself is provisioned in the Developer Portal once the app is listed in the Mainnet Ecosystem with a verified app domain; Listwise is a Testnet SoloHost app, so no pinet.com URL exists yet. Full status: <a href="/pinet">/pinet</a>.</p>
     <p><button id="tipBtn" class="secondary">Tip the developer (1 π)</button> <span id="tipStatus" class="muted"></span></p>
     <h3>Who it is for</h3>
     <p>Pi app developers preparing for Mainnet listing, and reviewers who want a fast, evidence-based first pass before a manual review.</p>
@@ -98,6 +100,7 @@
 </main>
 <footer>
   Listwise — a SoloHost, local-first readiness checker for Pi Network apps. Not affiliated with Pi Network. Pi is a trademark of its owners; Listwise uses its own name and logo and does not use Pi branding.
+  <br><a href="/privacy">Privacy policy</a> · <a href="/pinet">PiNet</a>
   <br>Demo mode is clearly labelled wherever the Pi SDK is unavailable. No payment or login is ever faked.
 </footer>
 <script src="/app.js"></script>

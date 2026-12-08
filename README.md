@@ -75,13 +75,15 @@ server.js            — dependency-free Node server + checker + Q&A + Pi paymen
 public/index.html    — single-page app (Run a check / History / Ask / About / Privacy)
 public/app.js        — vanilla JS frontend, Pi SDK sign-in + tip
 public/styles.css    — teal + ink palette (not Pi branding)
-public/logo.svg      — original checklist/gauge mark
+public/logo.svg      — original checklist mark (teal + white only; no Pi orange/gold, no Pi logo)
 fixtures/bad-app.html — deliberately-violating fixture (pi- text, email login, USD/BTC, external redirects, no privacy policy)
 Dockerfile           — node:22-alpine, apk add curl, EXPOSE 8080, CMD node server.js
 .dockerignore
 README.md            — this file
-PRIVACY.md           — privacy policy text
+PRIVACY.md           — privacy policy text (served at /privacy and /privacy-policy)
+PINET.md             — PiNet status: flow implemented, pinet.com URL gated on Mainnet listing
 DEMO-SCRIPT.md       — 3-minute demo video script
+preview/             — UI preview images (home desktop/mobile, live report, Ask)
 data/checks.json     — check history (samples seeded on 8 Dec 2026; see below)
 ```
 
@@ -100,9 +102,9 @@ If a live fetch fails in the test environment, the sample note records the failu
 - [x] English name: Listwise
 - [x] Trademark-compliant logo: original teal checklist SVG, no Pi logo/colours, name does not start with "Pi"
 - [x] Accurate English description: see above / listing description
-- [x] Preview images of the UI — `preview/01-home-desktop.png` (Run a check), `preview/02-home-mobile.png`, `preview/03-results-openpay.png` (live 83/100 report, captured 8 Dec 2026)
-- [x] PiNet integration: HTTPS page, works in a standard browser, Pi SDK loaded when available
-- [x] Privacy policy: in-app section + `PRIVACY.md`
+- [x] Preview images of the UI — `preview/01-home-desktop.png` (Run a check), `preview/02-home-mobile.png`, `preview/03-results-openpay.png` (live 83/100 report), `preview/04-ask.png` (Ask Listwise answer) — re-captured 8 Dec 2026 after the privacy/PiNet/logo changes
+- [x] PiNet integration: full app usable in a standard browser with no auth gate — `Pi.authenticate` only on button click, clearly-labelled demo mode; served status page at `/pinet`, full honest write-up in `PINET.md`. A `*.pinet.com` URL itself requires a Mainnet Ecosystem listing + verified app domain (official PiNet doc), which a Testnet SoloHost app cannot provision yet — documented, not faked
+- [x] Privacy policy: served as a real page at `/privacy` and `/privacy-policy` (rendered from `PRIVACY.md`) and linked from the home-page footer and the in-app Privacy section — Listwise's own checker passes its privacy check against itself
 - [x] SoloHost package validated: `solohost/docker-compose.yml` + `solohost/config_options.yml` — authoritative SoloHost validator `Result: OK` (8 Dec 2026, re-validated after healthcheck switched curl → busybox wget). Image `ghcr.io/elpablo61/listwise:1.0.0`, port 8080, named volume `listwise_data`. Dockerfile is intentionally RUN-free (VM runtime cannot spawn containers); server.js creates DATA_DIR itself.
 - [x] Docker image BUILT on VM (8 Dec 2026): `ghcr.io/elpablo61/listwise:1.0.0` (168 MB, RUN-free Dockerfile, vfs driver). Verified serving via plain node: healthz OK, live check of openpay.online = 83 NEEDS WORK.
 - [ ] Docker image PUSHED to GHCR — BLOCKED: the VM's GitHub token has scopes `gist, read:org, repo` only (no `write:packages`), so `docker push` is denied; laptop has no Docker/gh. Path forward: GitHub Actions workflow `.github/workflows/docker-publish.yml` (in this repo dir, NOT yet pushed — token also lacks `workflow` scope) must be added via the GitHub web UI; it builds + pushes with GITHUB_TOKEN and sets the package public. Repo: https://github.com/elpablo61/listwise (source pushed 8 Dec 2026, commit f2a8bb3).
