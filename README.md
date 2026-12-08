@@ -103,9 +103,15 @@ If a live fetch fails in the test environment, the sample note records the failu
 - [x] Preview images of the UI — `preview/01-home-desktop.png` (Run a check), `preview/02-home-mobile.png`, `preview/03-results-openpay.png` (live 83/100 report, captured 8 Dec 2026)
 - [x] PiNet integration: HTTPS page, works in a standard browser, Pi SDK loaded when available
 - [x] Privacy policy: in-app section + `PRIVACY.md`
-- [x] SoloHost package validated: `solohost/docker-compose.yml` + `solohost/config_options.yml` — authoritative SoloHost validator `Result: OK` (8 Dec 2026). Image `ghcr.io/elpablo61/listwise:1.0.0`, port 8080, named volume `listwise_data`.
-- [ ] Docker image built + pushed to GHCR — NOT done: Dockerfile verified correct, but this VM could not finish the build (overlayfs mount blocked, then Docker Hub registry EOF x3 via the egress proxy). Needs an environment with stable Docker Hub access + GHCR credentials. The app itself is fully verified running on plain `node`.
+- [x] SoloHost package validated: `solohost/docker-compose.yml` + `solohost/config_options.yml` — authoritative SoloHost validator `Result: OK` (8 Dec 2026, re-validated after healthcheck switched curl → busybox wget). Image `ghcr.io/elpablo61/listwise:1.0.0`, port 8080, named volume `listwise_data`. Dockerfile is intentionally RUN-free (VM runtime cannot spawn containers); server.js creates DATA_DIR itself.
+- [x] Docker image BUILT on VM (8 Dec 2026): `ghcr.io/elpablo61/listwise:1.0.0` (168 MB, RUN-free Dockerfile, vfs driver). Verified serving via plain node: healthz OK, live check of openpay.online = 83 NEEDS WORK.
+- [ ] Docker image PUSHED to GHCR — BLOCKED: the VM's GitHub token has scopes `gist, read:org, repo` only (no `write:packages`), so `docker push` is denied; laptop has no Docker/gh. Path forward: GitHub Actions workflow `.github/workflows/docker-publish.yml` (in this repo dir, NOT yet pushed — token also lacks `workflow` scope) must be added via the GitHub web UI; it builds + pushes with GITHUB_TOKEN and sets the package public. Repo: https://github.com/elpablo61/listwise (source pushed 8 Dec 2026, commit f2a8bb3).
 - [ ] Demo video ≤ 3 min — script in `DEMO-SCRIPT.md`; record per that script (needs a real browser screen recording — not possible headless in this VM)
-- [ ] Register / submit on minepi.com/pi-next — **not done; owner step** (needs sayang: Pi account + Developer Web Console registration + Pi KYC + SoloHost publish + submit by 6 Jan 2027 14:59 WIB)
+- [x] Pi Next registration DONE (8 Dec 2026, @agungdarojah, Indonesia) — up to 3 app entries, deadline 6 Jan 2027 07:59 UTC.
+- [x] Pi app registered via MCP: Listwise, Testnet/Staging, app id `6b17b474a3dec08a2b4ccc2d`, slug `listwise-pqpq`.
+- [ ] Demo video FILE ready: `demo-video/listwise-demo.mp4` (46.9 s, 1280x720, real Playwright screencast: fixture check → live OpenPay 83 → Ask Listwise → history → tip; silent, no TTS on VM). NOT uploaded — needs a public YouTube (or other) link for entry.
+- [ ] SoloHost publish — OWNER step in Pi Desktop: open SoloHost, start a new app, paste `solohost/docker-compose.yml` + `solohost/config_options.yml`, submit → SoloHost App ID → enter it + the demo video link in the Hackathon console (Solohost-by-ID route). Needs the GHCR image public first.
+- [ ] Developer KYC — OWNER step in the Pi KYC app on his phone.
+- [ ] Pi API key (optional, free, from the Developer Web Console app settings) — only unlocks the Tip flow; app works fully without it.
 
 Developer KYC is a manual step before listing and is flagged as such in every report — Listwise cannot do KYC.
