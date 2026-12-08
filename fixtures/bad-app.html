@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Pi Shop — Buy Stuff</title>
+<!-- Deliberately bad fixture: violates Pi Mainnet Listing Requirements on purpose -->
+</head>
+<body>
+<h1>Welcome to Pi Shop — coming soon!</h1>
+<p>Our site is under construction. Buy amazing gadgets for only $19.99 USD or 0.001 BTC! Pay in fiat or USDT, ETH, SOL — whatever you like.</p>
+<p><img src="https://minepi.com/logo/pi-logo.png" alt="Pi logo"></p>
+<form action="/login" method="post">
+  <label>Email <input type="email" name="email"></label>
+  <label>Password <input type="password" name="password"></label>
+  <button type="submit">Log in with email</button>
+</form>
+<button>Sign in with Google</button>
+<button>Continue with Facebook</button>
+<p><a href="https://example.com/checkout">Checkout on another site</a></p>
+<p><a href="https://external.example.org/promo">Promo</a></p>
+<p><a href="https://ads.example.net/track">Ads</a></p>
+<p><a href="https://partner.example.com/deal">Partner deal</a></p>
+<script>location.replace("https://evil.example.com/landing");</script>
+<meta http-equiv="refresh" content="0; url=https://redirect.example.com/home">
+<p>Open in Pi Browser only — this app does not work in a normal browser.</p>
+</body>
+</html>

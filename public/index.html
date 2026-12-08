@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Listwise audits a Pi Network app against Pi's official Mainnet Listing Requirements and returns a scored readiness report with concrete fixes.">
+<title>Listwise — Pi Mainnet Listing Readiness Checker</title>
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+</head>
+<body>
+<header>
+  <img src="/logo.svg" alt="Listwise logo — a teal checklist mark">
+  <div>
+    <h1>Listwise</h1>
+    <p>Is your Pi app ready for Mainnet listing? Get a scored answer — with fixes.</p>
+  </div>
+  <div style="margin-left:auto;text-align:right">
+    <button id="piSignIn" class="secondary" style="background:#fff">Sign in with Pi</button>
+    <div id="piStatus" class="muted" style="color:#e0f2fe;margin-top:6px">Checking Pi SDK…</div>
+  </div>
+</header>
+<nav aria-label="Sections">
+  <button data-section="check" class="active">Run a check</button>
+  <button data-section="history">Check history</button>
+  <button data-section="ask">Ask Listwise</button>
+  <button data-section="about">About / How it works</button>
+  <button data-section="privacy">Privacy policy</button>
+</nav>
+<main>
+  <section id="section-check">
+    <h2>Run a check</h2>
+    <p>Paste your Pi app's homepage URL. Listwise fetches it and audits it against Pi's official Mainnet Listing Requirements — trademark &amp; naming, Pi Authentication, Pi-only transactions, external redirects, privacy policy, metadata, PiNet readiness and a functionality smoke test.</p>
+    <label for="urlInput">App URL (http:// or https://)</label>
+    <input type="url" id="urlInput" placeholder="https://your-app.example.com" required>
+    <p style="margin-top:12px"><button id="runCheck" class="primary">Run readiness check</button></p>
+    <p class="muted">Developer KYC is a manual step before listing and cannot be checked automatically — Listwise flags it in every report. No data leaves your server: checks run on this SoloHost instance and results are stored locally.</p>
+    <div id="checkStatus" class="muted" aria-live="polite"></div>
+    <div id="results"></div>
+    <div class="demo-note">
+      <strong>Try a sample:</strong>
+      <button class="secondary" data-sample="https://openpay.online">OpenPay (live sample)</button>
+      <button class="secondary" data-sample="https://piapp.link/detail/63d67a24b98efa002f8bc013">Pi eCard listing (live sample)</button>
+      <button class="secondary" data-sample-fixture>Bad-app fixture (deliberately failing)</button>
+    </div>
+  </section>
+
+  <section id="section-history" class="hidden">
+    <h2>Check history</h2>
+    <p class="muted">Past checks stored locally on this server (JSON file store). Click “Open” to re-view a report.</p>
+    <div id="historyList"><p class="muted">Loading…</p></div>
+  </section>
+
+  <section id="section-ask" class="hidden">
+    <h2>Ask Listwise</h2>
+    <p>Rule-based answers over your latest report and the 7 official listing rules. Listwise never invents facts — if a question is outside the report and the rules, it says so plainly.</p>
+    <label for="questionInput">Your question</label>
+    <input type="text" id="questionInput" placeholder="Why did the auth check fail? How do I fix the privacy check?">
+    <p style="margin-top:12px"><button id="askBtn" class="primary">Ask</button></p>
+    <p class="muted">Try: “Why did auth fail?” · “How do I fix trademark?” · “What are the listing rules?” · “Why did the privacy check fail?”</p>
+    <div id="qaAnswer"></div>
+  </section>
+
+  <section id="section-about" class="hidden">
+    <h2>About / How it works</h2>
+    <p><strong>Problem:</strong> Pi developers ship apps and only discover listing problems late — a “pi-” domain, an email login, a fiat price, a missing privacy policy — because the Mainnet Listing Requirements exist only as a prose checklist. No automated checker exists.</p>
+    <p><strong>What Listwise does:</strong> it fetches your homepage (plus privacy candidates), runs 8 weighted checks, and returns a 0–100 score with a verdict — <strong>READY ≥ 85, NEEDS WORK 60–84, NOT READY &lt; 60</strong> — plus the exact evidence (matched strings and URLs) and a concrete fix for every check.</p>
+    <h3>Weights</h3>
+    <p>Auth 20 · Trademark 15 · Pi-only transactions 15 · Metadata 15 · Redirects 10 · Privacy 10 · Smoke 10 · PiNet 5.</p>
+    <h3>The 7 official listing rules</h3>
+    <ol>
+      <li>Fully functional app, professional UI.</li>
+      <li>Developer KYC before listing (manual step — Listwise cannot do KYC).</li>
+      <li>No trademark violations: URL/domain must not start with “pi”; no Pi logo or Pi brand colours.</li>
+      <li>Pi Authentication SDK only for logins (no email / third-party logins).</li>
+      <li>Pi-only transactions (no fiat, no other tokens).</li>
+      <li>Avoid redirection to external sites.</li>
+      <li>Limit data collection to what is essential.</li>
+    </ol>
+    <p>Source: <a href="https://developers.minepi.com/docs/build-first-app/MainnetListing" target="_blank" rel="noopener">Pi Mainnet Listing Requirements</a> · Hackathon: <a href="https://minepi.com/pi-next/" target="_blank" rel="noopener">Pi Next</a></p>
+    <h3>Pi integration in this app</h3>
+    <p>“Sign in with Pi” uses the official Pi JS SDK (<code>Pi.authenticate(['username'])</code>) when the SDK is present. In a plain browser the app shows a clearly-labelled demo mode with a local demo identity — it never fakes a login. The optional “Tip the developer” button uses <code>Pi.createPayment</code> in Pi only; the server approves/completes payments through the Pi Platform API only when <code>PI_API_KEY</code> is set, otherwise it explains that a key is required and does nothing.</p>
+    <p><button id="tipBtn" class="secondary">Tip the developer (1 π)</button> <span id="tipStatus" class="muted"></span></p>
+    <h3>Who it is for</h3>
+    <p>Pi app developers preparing for Mainnet listing, and reviewers who want a fast, evidence-based first pass before a manual review.</p>
+  </section>
+
+  <section id="section-privacy" class="hidden">
+    <h2>Privacy policy</h2>
+    <p><strong>Local-first.</strong> Listwise is a SoloHost app: it runs on your own server and stores check results in a local JSON file on that server. We do not operate a central database and we do not sell data.</p>
+    <p><strong>What is collected:</strong> only what is essential to run a check — the URL you submit, the fetched homepage content (used only to run the checks), and the resulting report. If you sign in with Pi, only your Pi username is used, for the session, via the official Pi SDK.</p>
+    <p><strong>What is not collected:</strong> no email addresses, no passwords, no third-party logins, no payment card or fiat payment data. Payments, if used, are in Pi only through the official Pi Platform API.</p>
+    <p><strong>Data retention &amp; control:</strong> check history lives in the server's local data directory (<code>DATA_DIR</code>) and can be deleted by deleting the data files. The server operator can remove any stored check at any time.</p>
+    <p><strong>External requests:</strong> the server fetches only the URL you ask it to check (and its /privacy and /privacy-policy candidates), plus the official Pi SDK and Pi Platform API when Pi features are used.</p>
+    <p>Full text: see <code>PRIVACY.md</code> in the repository.</p>
+  </section>
+</main>
+<footer>
+  Listwise — a SoloHost, local-first readiness checker for Pi Network apps. Not affiliated with Pi Network. Pi is a trademark of its owners; Listwise uses its own name and logo and does not use Pi branding.
+  <br>Demo mode is clearly labelled wherever the Pi SDK is unavailable. No payment or login is ever faked.
+</footer>
+<script src="/app.js"></script>
+</body>
+</html>

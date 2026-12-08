@@ -1,0 +1,15 @@
+# config_options.yml — SoloHost install form for Listwise.
+title: Listwise Configurator
+eyebrow: SoloHost App
+description: Set up Listwise — the Pi Mainnet listing-readiness checker. Your check history stays on this computer.
+footer_hint: Without a Pi API key, Pi payments explain they need one and do nothing. Checks and Ask Listwise work fully without it.
+output_file: .env
+after_save: >
+  Saved. Reinstall to apply.
+fields:
+  - name: PI_API_KEY
+    label: Pi Platform API key (optional)
+    type: password
+    preserve_if_blank: true
+    help: From the Pi Developer Web Console. Enables the "Tip the developer" Pi payment flow. Leave blank to run without Pi payments.
+    env_comment: Pi Platform API key (server). Optional — leave blank if unset.

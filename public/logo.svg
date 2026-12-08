@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Listwise logo">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0f766e"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="none" stroke="#134e4a" stroke-width="2"/>
+  <path d="M18 22h20M18 32h28M18 42h14" stroke="#f0fdfa" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="46" cy="42" r="10" fill="#f59e0b" stroke="#134e4a" stroke-width="2"/>
+  <path d="M41.5 42l3 3 5.5-6" fill="none" stroke="#134e4a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
